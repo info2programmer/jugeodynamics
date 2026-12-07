@@ -25,16 +25,31 @@ class Welcome extends CI_Controller
 	{
 		$perPage = 10;
 		$total = (int) $this->db->query("SELECT COUNT(*) AS total FROM ju_publication")->row()->total;
-		$lastPage = max(1, (int) ceil($total / $perPage));
-		$page = min(max(1, (int) $page), $lastPage);
+		$page = $this->clampPage($page, $total, $perPage);
+		$data = array(
+			'publicationList' => $this->db->query("SELECT * FROM ju_publication ORDER BY `date` DESC, id DESC LIMIT ? OFFSET ?", [$perPage, ($page - 1) * $perPage])->result(),
+			'paginationLinks' => $this->paginationLinks(base_url('publication'), $total, $perPage, 2)
+		);
+		$this->load->view('front/publication-view', $data);
+	}
 
+	// The requested page number, kept between the first and the last page
+	private function clampPage($page, $total, $perPage)
+	{
+		return min(max(1, (int) $page), max(1, (int) ceil($total / $perPage)));
+	}
+
+	// Page links for a list whose page number is the given URL segment: $baseUrl, $baseUrl/2, ...
+	// Empty when everything fits on one page.
+	private function paginationLinks($baseUrl, $total, $perPage, $uriSegment)
+	{
 		$this->pagination->initialize(array(
-			'base_url' => base_url('publication'),
-			'first_url' => base_url('publication'),
+			'base_url' => $baseUrl,
+			'first_url' => $baseUrl,
 			'total_rows' => $total,
 			'per_page' => $perPage,
 			'use_page_numbers' => true,
-			'uri_segment' => 2,
+			'uri_segment' => $uriSegment,
 			'num_links' => 2,
 			// Bootstrap 4 pagination markup
 			'full_tag_open' => '<ul class="pagination justify-content-center flex-wrap">',
@@ -57,12 +72,7 @@ class Welcome extends CI_Controller
 			'cur_tag_open' => '<li class="page-item active"><span class="page-link">',
 			'cur_tag_close' => '</span></li>'
 		));
-
-		$data = array(
-			'publicationList' => $this->db->query("SELECT * FROM ju_publication ORDER BY `date` DESC, id DESC LIMIT ? OFFSET ?", [$perPage, ($page - 1) * $perPage])->result(),
-			'paginationLinks' => $this->pagination->create_links()
-		);
-		$this->load->view('front/publication-view', $data);
+		return $this->pagination->create_links();
 	}
 
 	public function lab()
@@ -74,13 +84,21 @@ class Welcome extends CI_Controller
 	{
 		$this->load->view('front/page-not-found-view');
 	}
-	public function group($memberType)
+	// One member type, a fixed number of members per page: /group/2, /group/2/2, ...
+	public function group($memberType, $page = 1)
 	{
-		$groupType = $this->db->query("SELECT group_name FROM ju_grouptype WHERE id = ?", [(int) $memberType])->row();
+		$memberType = (int) $memberType;
+		$groupType = $this->db->query("SELECT group_name FROM ju_grouptype WHERE id = ?", [$memberType])->row();
+		// "Past ..." member types are shown as a plain list without photos
+		$isPastGroup = $groupType && stripos($groupType->group_name, 'past') !== false;
+		// The photo cards sit three to a row, so their pages hold whole rows
+		$perPage = $isPastGroup ? 10 : 9;
+		$total = (int) $this->db->query("SELECT COUNT(*) AS total FROM ju_group WHERE publisher=1 AND memberType=?", [$memberType])->row()->total;
+		$page = $this->clampPage($page, $total, $perPage);
 		$data = array(
-			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY " . $this->common_model->group_order_by(), [(int) $memberType])->result(),
-			// "Past ..." member types are shown as a plain list without photos
-			'isPastGroup' => $groupType && stripos($groupType->group_name, 'past') !== false
+			'groupList' =>  $this->common_model->with_member_names($this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY " . $this->common_model->group_order_by() . " LIMIT ? OFFSET ?", [$memberType, $perPage, ($page - 1) * $perPage])->result()),
+			'isPastGroup' => $isPastGroup,
+			'paginationLinks' => $this->paginationLinks(base_url('group/' . $memberType), $total, $perPage, 3)
 		);
 		// The page is headed with the name of the member type being shown
 		if ($groupType) {
@@ -89,21 +107,37 @@ class Welcome extends CI_Controller
 		$this->load->view('front/group-view', $data);
 	}
 
-	// "Past Group Members": every "Past ..." member type on one page, one section per type
-	public function pastGroup()
+	// "Past Group Members": every "Past ..." member type in one list, one section per type,
+	// a fixed number of members per page: /group/past, /group/past/2, ...
+	public function pastGroup($page = 1)
 	{
-		$types = $this->db->query("SELECT * FROM ju_grouptype WHERE id != 3 AND group_name LIKE '%past%' ORDER BY id ASC")->result();
+		$perPage = 10;
+		$typeNames = [];
+		foreach ($this->db->query("SELECT * FROM ju_grouptype WHERE id != 3 AND group_name LIKE '%past%' ORDER BY id ASC")->result() as $type) {
+			$typeNames[(int) $type->id] = $type->group_name;
+		}
+		$members = [];
+		$total = 0;
+		if (count($typeNames)) {
+			$typeIds = implode(',', array_keys($typeNames));
+			$total = (int) $this->db->query("SELECT COUNT(*) AS total FROM ju_group WHERE publisher=1 AND memberType IN ($typeIds)")->row()->total;
+			$page = $this->clampPage($page, $total, $perPage);
+			$members = $this->common_model->with_member_names($this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType IN ($typeIds) ORDER BY memberType ASC, " . $this->common_model->group_order_by() . " LIMIT ? OFFSET ?", [$perPage, ($page - 1) * $perPage])->result());
+		}
+		// A member type that runs over a page break is headed again on the next page
 		$sections = [];
-		foreach ($types as $type) {
-			$sections[] = [
-				'title' => $type->group_name,
-				'members' => $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY " . $this->common_model->group_order_by(), [(int) $type->id])->result()
-			];
+		foreach ($members as $member) {
+			$typeId = (int) $member->memberType;
+			if (!isset($sections[$typeId])) {
+				$sections[$typeId] = ['title' => $typeNames[$typeId], 'members' => []];
+			}
+			$sections[$typeId]['members'][] = $member;
 		}
 		$data = array(
 			'groupList' => [],
-			'groupSections' => $sections,
-			'isPastGroup' => true
+			'groupSections' => count($sections) ? array_values($sections) : [['title' => null, 'members' => []]],
+			'isPastGroup' => true,
+			'paginationLinks' => $this->paginationLinks(base_url('group/past'), $total, $perPage, 3)
 		);
 		$this->load->view('front/group-view', $data);
 	}
@@ -117,6 +151,9 @@ class Welcome extends CI_Controller
 	{
 		$memberId = (int) $this->input->post('memberId', true);
 		$memberDetails = $this->db->query("SELECT * FROM ju_group WHERE id = ? AND publisher=1", [$memberId])->row();
+		if ($memberDetails) {
+			$this->common_model->with_member_names([$memberDetails]);
+		}
 
 		echo json_encode(['memberDetails' => $memberDetails]);
 	}

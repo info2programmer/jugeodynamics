@@ -103,6 +103,12 @@
             letter-spacing: 0.5px;
         }
 
+        .member-card-detail {
+            margin: 0 0 10px;
+            font-weight: 600;
+            color: #3a3d66;
+        }
+
         .team-agile-row + .member-section-title {
             margin-top: 3em;
         }
@@ -311,6 +317,11 @@
                 <?php endif ?>
             </div>
             <?php endforeach ?>
+            <?php if (!empty($paginationLinks)) : ?>
+                <nav class="mt-4" aria-label="Member pages">
+                    <?php echo $paginationLinks ?>
+                </nav>
+            <?php endif ?>
         </div>
     </section>
     <section>
@@ -359,7 +370,13 @@
                         .append(document.createTextNode(rply.memberDetails.currentPosition))
                         .prependTo('#modalContent');
                 }
-                $('#exampleModalLabel').html(rply.memberDetails.name);
+                // The part of the Name field that is not the person's name (university, tenure, role)
+                if (rply.memberDetails.nameDetail) {
+                    $('<p class="member-card-detail"></p>')
+                        .text(rply.memberDetails.nameDetail)
+                        .prependTo('#modalContent');
+                }
+                $('#exampleModalLabel').text(rply.memberDetails.name);
             });
         }
     </script>

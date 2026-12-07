@@ -87,6 +87,29 @@ class Common_model extends CI_Model
 		}
 	}
 
+	// The Name field of a group member is often typed as "Name, University, defended in 2022" or
+	// "Name (2007 - 2026) - Role". Splits it at the first comma, semicolon or bracket into the
+	// person's name, shown in the lists, and the rest, shown under Read More.
+	public function split_member_name($fullName)
+	{
+		$fullName = trim(preg_replace('/\s+/u', ' ', (string) $fullName));
+		if (preg_match('/^([^;,(]+)([;,(].*)$/us', $fullName, $parts) && trim($parts[1]) !== '') {
+			return ['name' => trim($parts[1]), 'detail' => trim(ltrim($parts[2], ';, '))];
+		}
+		return ['name' => $fullName, 'detail' => ''];
+	}
+
+	// Replaces each member's name with the person's name alone and keeps the rest in nameDetail
+	public function with_member_names($members)
+	{
+		foreach ($members as $member) {
+			$parts = $this->split_member_name($member->name);
+			$member->name = $parts['name'];
+			$member->nameDetail = $parts['detail'];
+		}
+		return $members;
+	}
+
 	// ORDER BY for group members: the order arranged in the admin area, then oldest first.
 	// Falls back to oldest first while the sortOrder column has not been created yet.
 	public function group_order_by()
