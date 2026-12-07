@@ -78,9 +78,19 @@
                                 <select class="form-control" required name="memberType">
                                     <option value="" selected>Select Member Type</option>
                                     <?php foreach ($memberType as $list) : ?>
-                                        <option value="<?php echo $list->id ?>" <?php if (isset($groupData) && $list->id == $groupData->memberType) : ?>selected<?php endif ?>><?php echo $list->group_name ?></option>
+                                        <option value="<?php echo $list->id ?>" data-past="<?php echo stripos($list->group_name, 'past') !== false ? 1 : 0 ?>" <?php if (isset($groupData) && $list->id == $groupData->memberType) : ?>selected<?php endif ?>><?php echo $list->group_name ?></option>
                                     <?php endforeach ?>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="currentPositionRow" style="display: none;">
+                        <div class="col-md-3"><label for="currentPosition">
+                                <h4>What he/she is doing now</h4>
+                            </label></div>
+                        <div class="col-md-9">
+                            <div class="form-group">
+                                <input type="text" id="currentPosition" name="currentPosition" maxlength="255" class="form-control" placeholder="e.g. Postdoctoral Fellow, University of ..." value="<?php if (isset($groupData) && !empty($groupData->currentPosition)) : ?><?php echo html_escape($groupData->currentPosition) ?><?php endif ?>" />
                             </div>
                         </div>
                     </div>
@@ -121,3 +131,17 @@
     </div>
 
 </section>
+<script>
+    // Show the "doing now" box only when a "Past ..." member type is selected
+    (function() {
+        var typeSelect = document.querySelector('select[name="memberType"]');
+        var row = document.getElementById('currentPositionRow');
+        if (!typeSelect || !row) return;
+        var toggle = function() {
+            var option = typeSelect.options[typeSelect.selectedIndex];
+            row.style.display = option && option.getAttribute('data-past') === '1' ? '' : 'none';
+        };
+        typeSelect.addEventListener('change', toggle);
+        toggle();
+    })();
+</script>

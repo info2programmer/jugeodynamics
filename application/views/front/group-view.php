@@ -35,6 +35,155 @@
                 opacity: 0.6;
             }
         }
+
+        .member-card {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(58, 61, 102, 0.12);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(58, 61, 102, 0.22);
+        }
+
+        .member-card-photo {
+            display: block;
+            aspect-ratio: 4 / 5;
+            background: #e9eaf2;
+            overflow: hidden;
+        }
+
+        .member-card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .member-card-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            padding: 18px 20px 20px;
+            border-top: 3px solid #d9333f;
+        }
+
+        .member-card-name {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #3a3d66;
+            text-transform: capitalize;
+        }
+
+        .member-card-now {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a3d66;
+            overflow-wrap: anywhere;
+        }
+
+        .member-card-now span {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 1px 8px;
+            border-radius: 3px;
+            background: #d9333f;
+            color: #fff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .member-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 4px;
+            border-bottom: 1px solid #e3e4ee;
+        }
+
+        .member-row-text {
+            min-width: 0;
+        }
+
+        .member-row .member-card-name {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .member-row .member-card-now {
+            margin: 6px 0 0;
+            font-weight: 400;
+        }
+
+        .member-row .member-card-actions {
+            flex: 0 0 auto;
+            margin-top: 0;
+        }
+
+        @media screen and (max-width: 576px) {
+            .member-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .member-card-about {
+            margin: 0 0 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            overflow-wrap: anywhere;
+        }
+
+        .member-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .member-card-more {
+            margin-right: auto;
+            padding: 7px 16px;
+            border-radius: 4px;
+            background: #3a3d66;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .member-card-more:hover,
+        .member-card-more:focus {
+            background: #d9333f;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .member-card-link {
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            border-radius: 50%;
+            background: #eceef5;
+            color: #3a3d66;
+            text-align: center;
+        }
+
+        .member-card-link:hover,
+        .member-card-link:focus {
+            background: #d9333f;
+            color: #fff;
+        }
     </style>
     <div class="inner-banner-w3ls group-banner text-right d-flex align-items-center">
         <!-- mantle plume, echoing the "I" of the logo -->
@@ -72,34 +221,64 @@
             <div class="d-flex team-agile-row pt-sm-5 pt-3">
                 <?php if (count($groupList)) : ?>
                     <?php foreach ($groupList as $list) : ?>
-                        <div class="col-lg-4 col-md-6 mt-md-0 mt-4 mb-4">
-                            <div class="box20">
-                                <img src="<?php echo base_url() ?>assets/front/group-image/<?php echo $list->image ?>" alt="<?php echo $list->name ?>" class="img-fluid" />
-                                <div class="box-content">
-                                    <h3 class="title"><?php echo $list->name ?></h3>
-                                    <span class="post"><?php echo substr($list->about, 0, 150) . ".....<a class='badge badge-secondary' href='javascript:void(0)' onclick='getMemberDetails($list->id)' data-toggle='modal' data-target='#exampleModal'>Read More</a>" ?></span>
-                                </div>
-                                <ul class="icon">
-                                    <li>
-                                        <a onclick="getMemberDetails(<?php echo $list->id ?>)" data-toggle="modal" data-target="#exampleModal">
-                                            <i class="fa fa-info-circle"></i>
-                                        </a>
-                                    </li>
-                                    <?php if ($list->link1) : ?>
-                                        <li>
-                                            <a href="<?php echo $list->link1 ?>">
+                        <?php
+                        // "about" is rich-text HTML: reduce it to plain text before cutting, so a cut can never leave a broken tag behind
+                        $aboutText = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($list->about), ENT_QUOTES, 'UTF-8')));
+                        $aboutExcerpt = mb_strlen($aboutText) > 150 ? rtrim(mb_substr($aboutText, 0, 150)) . '…' : $aboutText;
+                        ?>
+                        <?php if (!empty($isPastGroup)) : ?>
+                            <div class="col-12">
+                                <div class="member-row">
+                                    <div class="member-row-text">
+                                        <h3 class="member-card-name"><?php echo html_escape($list->name) ?></h3>
+                                        <?php if (!empty($list->currentPosition)) : ?>
+                                            <p class="member-card-now"><span>Now</span> <?php echo html_escape($list->currentPosition) ?></p>
+                                        <?php endif ?>
+                                    </div>
+                                    <div class="member-card-actions">
+                                        <a class="member-card-more" href="javascript:void(0)" onclick="getMemberDetails(<?php echo (int) $list->id ?>)" data-toggle="modal" data-target="#exampleModal">Read More</a>
+                                        <?php if ($list->link1) : ?>
+                                            <a class="member-card-link" href="<?php echo html_escape($list->link1) ?>" target="_blank" rel="noopener" aria-label="Profile link">
                                                 <i class="fa fa-plus"></i>
                                             </a>
-                                        </li>
-                                    <?php endif ?>
-                                    <?php if ($list->link2) : ?>
-                                        <li>
-                                            <a href="<?php echo $list->link2 ?>">
+                                        <?php endif ?>
+                                        <?php if ($list->link2) : ?>
+                                            <a class="member-card-link" href="<?php echo html_escape($list->link2) ?>" target="_blank" rel="noopener" aria-label="Website link">
                                                 <i class="fa fa-link"></i>
                                             </a>
-                                        </li>
+                                        <?php endif ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php continue; ?>
+                        <?php endif ?>
+                        <div class="col-lg-4 col-md-6 mb-4 d-flex">
+                            <div class="member-card">
+                                <a class="member-card-photo" href="javascript:void(0)" onclick="getMemberDetails(<?php echo (int) $list->id ?>)" data-toggle="modal" data-target="#exampleModal">
+                                    <img src="<?php echo base_url() ?>assets/front/group-image/<?php echo html_escape($list->image) ?>" alt="<?php echo html_escape($list->name) ?>" />
+                                </a>
+                                <div class="member-card-body">
+                                    <h3 class="member-card-name"><?php echo html_escape($list->name) ?></h3>
+                                    <?php if (!empty($list->currentPosition)) : ?>
+                                        <p class="member-card-now"><span>Now</span> <?php echo html_escape($list->currentPosition) ?></p>
                                     <?php endif ?>
-                                </ul>
+                                    <?php if ($aboutExcerpt !== '') : ?>
+                                        <p class="member-card-about"><?php echo html_escape($aboutExcerpt) ?></p>
+                                    <?php endif ?>
+                                    <div class="member-card-actions">
+                                        <a class="member-card-more" href="javascript:void(0)" onclick="getMemberDetails(<?php echo (int) $list->id ?>)" data-toggle="modal" data-target="#exampleModal">Read More</a>
+                                        <?php if ($list->link1) : ?>
+                                            <a class="member-card-link" href="<?php echo html_escape($list->link1) ?>" target="_blank" rel="noopener" aria-label="Profile link">
+                                                <i class="fa fa-plus"></i>
+                                            </a>
+                                        <?php endif ?>
+                                        <?php if ($list->link2) : ?>
+                                            <a class="member-card-link" href="<?php echo html_escape($list->link2) ?>" target="_blank" rel="noopener" aria-label="Website link">
+                                                <i class="fa fa-link"></i>
+                                            </a>
+                                        <?php endif ?>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     <?php endforeach ?>
@@ -152,6 +331,11 @@
                 console.log(rply)
                 $('#spiner').attr('style', 'display : none');
                 $('#modalContent').html(rply.memberDetails.about);
+                if (rply.memberDetails.currentPosition) {
+                    $('<p class="member-card-now"><span>Now</span> </p>')
+                        .append(document.createTextNode(rply.memberDetails.currentPosition))
+                        .prependTo('#modalContent');
+                }
                 $('#exampleModalLabel').html(rply.memberDetails.name);
             });
         }

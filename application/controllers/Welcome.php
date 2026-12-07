@@ -36,8 +36,11 @@ class Welcome extends CI_Controller
 	}
 	public function group($memberType)
 	{
+		$groupType = $this->db->query("SELECT group_name FROM ju_grouptype WHERE id = ?", [(int) $memberType])->row();
 		$data = array(
-			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=$memberType ORDER BY dateTime ASC")->result()
+			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY dateTime ASC", [(int) $memberType])->result(),
+			// "Past ..." member types are shown as a plain list without photos
+			'isPastGroup' => $groupType && stripos($groupType->group_name, 'past') !== false
 		);
 		$this->load->view('front/group-view', $data);
 	}
@@ -49,8 +52,8 @@ class Welcome extends CI_Controller
 
 	public function memberDetails()
 	{
-		$memberId = $this->input->post('memberId', true);
-		$memberDetails = $this->db->query("SELECT * FROM ju_group WHERE id = $memberId")->row();
+		$memberId = (int) $this->input->post('memberId', true);
+		$memberDetails = $this->db->query("SELECT * FROM ju_group WHERE id = ? AND publisher=1", [$memberId])->row();
 
 		echo json_encode(['memberDetails' => $memberDetails]);
 	}

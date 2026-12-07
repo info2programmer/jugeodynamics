@@ -46,6 +46,7 @@ class Group_managment extends CI_Controller
           'link2' => $this->input->post('link2', true),
           'publisher' => 1
         );
+        $data = $this->withCurrentPosition($data);
         $this->common_model->insert_record('ju_group', $data);
         $this->session->set_flashdata('success_message', 'Group Insert Successfully');
         redirect('manage-group', 'refresh');
@@ -109,6 +110,7 @@ class Group_managment extends CI_Controller
           'publisher' => 1,
 
         );
+        $data = $this->withCurrentPosition($data);
         $this->common_model->updateData($id, 'id', $data, 'ju_group');
         $this->session->set_flashdata('success_message', 'Group Edited Successfully');
         redirect('manage-group', 'refresh');
@@ -123,5 +125,18 @@ class Group_managment extends CI_Controller
       'memberType' => $this->db->query("SELECT * FROM `ju_grouptype`")->result(),
     );
     $this->load->view('admin/layout/layout', $data);
+  }
+
+  // Adds the "what he/she is doing now" text to the row being saved.
+  // It is kept only for a "Past ..." member type and cleared for every other type.
+  private function withCurrentPosition($data)
+  {
+    if (!$this->db->field_exists('currentPosition', 'ju_group')) {
+      return $data;
+    }
+    $type = $this->db->query("SELECT group_name FROM `ju_grouptype` WHERE id = ?", [(int) $data['memberType']])->row();
+    $isPast = $type && stripos($type->group_name, 'past') !== false;
+    $data['currentPosition'] = $isPast ? trim((string) $this->input->post('currentPosition', true)) : null;
+    return $data;
   }
 }
