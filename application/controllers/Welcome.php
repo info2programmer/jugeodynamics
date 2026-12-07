@@ -51,20 +51,18 @@ class Welcome extends CI_Controller
 	// "Past Group Members": every "Past ..." member type on one page, one section per type
 	public function pastGroup()
 	{
-		// Post-doctoral types first, then the rest in the order they were created
-		$types = $this->db->query("SELECT * FROM ju_grouptype WHERE id != 3 AND group_name LIKE '%past%' ORDER BY (group_name LIKE '%post%') DESC, id ASC")->result();
+		$types = $this->db->query("SELECT * FROM ju_grouptype WHERE id != 3 AND group_name LIKE '%past%' ORDER BY id ASC")->result();
 		$sections = [];
 		foreach ($types as $type) {
 			$sections[] = [
-				'title' => trim(preg_replace('/\bpast\b/i', '', $type->group_name)),
+				'title' => $type->group_name,
 				'members' => $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY dateTime ASC", [(int) $type->id])->result()
 			];
 		}
 		$data = array(
 			'groupList' => [],
 			'groupSections' => $sections,
-			'isPastGroup' => true,
-			'pageHeading' => 'Past Group Members'
+			'isPastGroup' => true
 		);
 		$this->load->view('front/group-view', $data);
 	}

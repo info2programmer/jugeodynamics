@@ -103,7 +103,7 @@
             letter-spacing: 0.5px;
         }
 
-        .member-section-title {
+        .team-agile-row + .member-section-title {
             margin-top: 3em;
         }
 
@@ -217,11 +217,14 @@
     <!-- team  -->
     <section class="py-sm-5 py-3 team-agile">
         <div class="container py-md-5">
-            <div class="title-section pb-4">
-                <h3 class="main-title-agile"><?php echo isset($pageHeading) ? html_escape($pageHeading) : 'meet our team' ?></h3>
-                <div class="title-line">
+            <?php // Pages made of titled sections use the section titles as their headings ?>
+            <?php if (!isset($groupSections)) : ?>
+                <div class="title-section pb-4">
+                    <h3 class="main-title-agile"><?php echo isset($pageHeading) ? html_escape($pageHeading) : 'meet our team' ?></h3>
+                    <div class="title-line">
+                    </div>
                 </div>
-            </div>
+            <?php endif ?>
             <?php
             // A page is one or more sections of members; a single member type is one untitled section
             if (!isset($groupSections)) {
