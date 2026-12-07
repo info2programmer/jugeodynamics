@@ -42,6 +42,9 @@ class Welcome extends CI_Controller
 			// "Past ..." member types are shown as a plain list without photos
 			'isPastGroup' => $groupType && stripos($groupType->group_name, 'past') !== false
 		);
+		if ($data['isPastGroup']) {
+			$data['pageHeading'] = $groupType->group_name;
+		}
 		$this->load->view('front/group-view', $data);
 	}
 

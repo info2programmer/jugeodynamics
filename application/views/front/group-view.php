@@ -104,12 +104,7 @@
         }
 
         .member-section-title {
-            margin: 2.5em 0 0;
-            padding-left: 12px;
-            border-left: 4px solid #d9333f;
-            font-size: 24px;
-            font-weight: 700;
-            color: #3a3d66;
+            margin-top: 3em;
         }
 
         .member-row {
@@ -236,9 +231,13 @@
             <?php foreach ($groupSections as $section) : ?>
             <?php $groupList = $section['members']; ?>
             <?php if (!empty($section['title'])) : ?>
-                <h4 class="member-section-title"><?php echo html_escape($section['title']) ?></h4>
+                <div class="title-section member-section-title pb-4">
+                    <h3 class="main-title-agile"><?php echo html_escape($section['title']) ?></h3>
+                    <div class="title-line">
+                    </div>
+                </div>
             <?php endif ?>
-            <div class="d-flex team-agile-row <?php echo !empty($section['title']) ? 'pt-2 pb-4' : 'pt-sm-5 pt-3' ?>">
+            <div class="d-flex team-agile-row <?php echo !empty($section['title']) ? 'pt-2' : 'pt-sm-5 pt-3' ?>">
                 <?php if (count($groupList)) : ?>
                     <?php foreach ($groupList as $list) : ?>
                         <?php
