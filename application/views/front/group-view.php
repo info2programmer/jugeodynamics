@@ -6,7 +6,50 @@
     <?php $this->load->view('front/layouts/header') ?>
     <!-- //header -->
     <!-- banner -->
-    <div class="inner-banner-w3ls text-right d-flex align-items-center" style="background: url(<?php echo base_url() ?>assets/front/images/inner-banner_a.jpg) no-repeat content-box;min-height: 802px;">
+    <style>
+        .group-banner {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 45% 70% at 22% 110%, rgba(217, 51, 63, 0.35), rgba(217, 51, 63, 0) 70%),
+                linear-gradient(180deg, #3a3d66 0%, #2b2d4f 100%);
+        }
+
+        .group-banner .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .group-banner-plume {
+            position: absolute;
+            left: 10%;
+            bottom: 0;
+            height: 96%;
+            width: auto;
+            pointer-events: none;
+        }
+
+        @media screen and (max-width: 768px) {
+            .group-banner-plume {
+                left: -4%;
+                opacity: 0.6;
+            }
+        }
+    </style>
+    <div class="inner-banner-w3ls group-banner text-right d-flex align-items-center">
+        <!-- mantle plume, echoing the "I" of the logo -->
+        <svg class="group-banner-plume" viewBox="0 0 300 345" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="groupPlumeFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#e2404b" stop-opacity="0.75" />
+                    <stop offset="0.55" stop-color="#d9333f" stop-opacity="0.5" />
+                    <stop offset="1" stop-color="#d9333f" stop-opacity="0.15" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#groupPlumeFill)" d="M150 40 C88 40 46 84 46 132 C46 166 74 184 96 172 C113 163 110 138 94 136 C117 128 136 152 139 190 C141 250 134 302 116 345 L184 345 C166 302 159 250 161 190 C164 152 183 128 206 136 C190 138 187 163 204 172 C226 184 254 166 254 132 C254 84 212 40 150 40 Z" />
+            <path fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2" d="M150 18 C74 18 24 72 24 132 C24 176 56 204 92 198" />
+            <path fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2" d="M150 18 C226 18 276 72 276 132 C276 176 244 204 208 198" />
+        </svg>
         <div class="container">
             <h6 class="agileinfo-title">Group </h6>
             <ol class="breadcrumb-parent d-flex justify-content-end">
