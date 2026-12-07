@@ -44,7 +44,7 @@
                             <td><?php echo $list->date ?></td>
                             <td><?php echo $list->title ?></td>
                             <td><?php echo $list->content ?></td>
-                            <td><?php echo $list->categoy === 1 ? 'Under Review' : 'Published' ?></td>
+                            <td><?php echo ($list->categoy == 1) ? 'Under Review' : (($list->categoy == 2) ? 'Published' : "In revision") ?></td>
                             <td><?php echo $list->created ?></td>
                             <td>
                                 <a class="btn btn-danger btn-sm" href="<?php echo base_url() ?>admin/publication_managment/deletePublication/<?php echo $list->id ?>" onclick="return confirm('Are you want to delete this Publication?')">Delete</a>

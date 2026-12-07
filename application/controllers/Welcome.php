@@ -37,7 +37,7 @@ class Welcome extends CI_Controller
 	public function group($memberType)
 	{
 		$data = array(
-			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=$memberType ORDER BY id DESC")->result()
+			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=$memberType ORDER BY dateTime ASC")->result()
 		);
 		$this->load->view('front/group-view', $data);
 	}

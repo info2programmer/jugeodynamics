@@ -139,9 +139,9 @@
     <!-- //footer -->
     <!-- //footer -->
     <!-- js-->
-    <script src="<?php echo base_url() ?>assets/front/js/jquery-2.2.3.min.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/jquery-2.2.3.min.js"></script>
     <!-- loading-gif Js -->
-    <script src="<?php echo base_url() ?>assets/front/js/modernizr.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/modernizr.js"></script>
     <script>
       //paste this code under head tag or in a seperate js file.
       // Wait for window load
@@ -152,13 +152,13 @@
     </script>
     <!--// loading-gif Js -->
     <!-- Multiple select filter using jQuery -->
-    <script src="<?php echo base_url() ?>assets/front/js/custom-select.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/custom-select.js"></script>
     <!-- //Multiple select filter using jQuery -->
     <!-- js-->
     <!-- start-smooth-scrolling -->
-    <script src="<?php echo base_url() ?>assets/front/js/move-top.js">
+    <script src="<?php echo base_url() ?>beta/assets/front/js/move-top.js">
     </script>
-    <script src="<?php echo base_url() ?>assets/front/js/easing.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/easing.js"></script>
 
     <script>
       jQuery(document).ready(function($) {
@@ -227,14 +227,14 @@
         });
       }
     </script>
-    <script src="<?php echo base_url() ?>assets/front/js/SmoothScroll.min.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/SmoothScroll.min.js"></script>
     <!-- //smooth-scrolling-of-move-up -->
 
     <!-- Bootstrap Core JavaScript -->
-    <script src="<?php echo base_url() ?>assets/front/js/bootstrap.js">
+    <script src="<?php echo base_url() ?>beta/assets/front/js/bootstrap.js">
     </script>
     <!-- //Bootstrap Core JavaScript -->
-    <script src="<?php echo base_url() ?>assets/front/js/gridview.js"></script>
+    <script src="<?php echo base_url() ?>beta/assets/front/js/gridview.js"></script>
     </body>
 
     </html>

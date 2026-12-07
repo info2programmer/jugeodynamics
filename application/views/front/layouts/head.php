@@ -23,17 +23,17 @@ SmartPhone Compatible web template, free WebDesigns for Nokia, Samsung, LG, Sony
   </script>
 
   <!-- Bootstrap Core CSS -->
-  <link href="<?php echo base_url() ?>assets/front/css/bootstrap.css" rel='stylesheet' type='text/css' />
+  <link href="<?php echo base_url() ?>beta/assets/front/css/bootstrap.css" rel='stylesheet' type='text/css' />
   <!-- login icon animation -->
-  <link href="<?php echo base_url() ?>assets/front/css/animate.css" rel="stylesheet" type="text/css" media="all">
+  <link href="<?php echo base_url() ?>beta/assets/front/css/animate.css" rel="stylesheet" type="text/css" media="all">
 
   <!-- courses -->
-  <link href="<?php echo base_url() ?>assets/front/css/typo.css" rel="stylesheet" type="text/css" media="all">
+  <link href="<?php echo base_url() ?>beta/assets/front/css/typo.css" rel="stylesheet" type="text/css" media="all">
 
   <!-- Custom CSS -->
-  <link href="<?php echo base_url() ?>assets/front/css/style.css" rel='stylesheet' type='text/css' />
+  <link href="<?php echo base_url() ?>beta/assets/front/css/style.css" rel='stylesheet' type='text/css' />
   <!-- font-awesome icons -->
-  <link href="<?php echo base_url() ?>assets/front/css/fontawesome-all.min.css" rel="stylesheet">
+  <link href="<?php echo base_url() ?>beta/assets/front/css/fontawesome-all.min.css" rel="stylesheet">
   <!-- //Custom Theme files -->
   <!-- online fonts -->
   <link href="https://fonts.googleapis.com/css?family=Poppins:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">

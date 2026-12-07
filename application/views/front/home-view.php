@@ -126,24 +126,22 @@
                   <div class="panel-heading" role="tab" id="headingOne<?php echo $list->id ?>">
                     <h4 class="panel-title">
                       <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne<?php echo $list->id ?>" aria-expanded="false" aria-controls="collapseOne<?php echo $list->id ?>" class="collapsed">
-                        Earth remembers accretion
+                       <?php echo $list->title ?>
                       </a>
                     </h4>
                   </div>
                   <div id="collapseOne<?php echo $list->id ?>" class="panel-collapse in collapse" role="tabpanel" aria-labelledby="headingOne<?php echo $list->id ?>" style="">
                     <div class="panel-body">
-                      <p>Our new paper is out today in Science: Preservation of Earth-forming events in <a href="javascript:void(0)">the tungsten isotopic composition of modern flood basalts</a> by Hanika Rizo et al.</p>
-                      <p>W anomalies in the mantle demonstrate that the Earth has not erased signatures from the main stage of planet formation.</p>
-                      <p>Also see the Perspective by Tais Dahl.</p>
+                      <?php echo $list->content ?>
                       <div style="border-top: 1 solid black;border-bottom: 1px solid black">
-                        Posting Date : May 12th, 2019
+                        Posting Date : <?php echo date_format(date_create($list->created), 'M j')."th, ".date_format(date_create($list->created), 'Y') ?>
                       </div>
                     </div>
                   </div>
                 </div>
               <?php endforeach ?>
             <?php else :  ?>
-              <p align="center">No News Found</p>
+              <p align="center">No News Found</p>7719259889
             <?php endif ?>
             <!-- <div class="panel panel-default">
               <div class="panel-heading" role="tab" id="headingTwo">

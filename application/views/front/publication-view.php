@@ -39,12 +39,12 @@
   <!-- //header -->
 
   <!-- banner -->
-  <div class="inner-banner-w3ls text-right d-flex align-items-center" style="background: url(<?php echo base_url() ?>assets/front/images/publication.jpg) no-repeat content-box;">
+  <div class="inner-banner-w3ls text-right d-flex align-items-center" style="background: url(<?php echo base_url() ?>assets/front/images/publication.jpg) no-repeat center center; background-size: cover;">
     <div class="container">
       <h6 class="agileinfo-title">Publications </h6>
       <ol class="breadcrumb-parent d-flex justify-content-end">
         <li class="breadcrumb-nav">
-          <a href="index.html">Home</a>
+          <a href="<?php echo base_url() ?>a">Home</a>
         </li>
         <li class="breadcrumb-nav active  text-capitalize" aria-current="page">Publications</li>
       </ol>
@@ -68,7 +68,7 @@
 
       <div class="well txtbasic1">
         <?php
-        $date = $this->db->query("SELECT DISTINCT(date) FROM `ju_publication`")->result();
+        $date = $this->db->query("SELECT DISTINCT(date) FROM `ju_publication` ORDER BY `date` DESC")->result();
         foreach ($date as $list) {
           echo '<div class="row">
               <div class="col md-6">
@@ -76,7 +76,7 @@
               </div>
             </div>
             <div class="title-line" style="width: 50%;"></div><br><br>';
-          $yearData = $this->db->query("SELECT * FROM ju_publication WHERE `date` = '$list->date'")->result();
+          $yearData = $this->db->query("SELECT * FROM ju_publication WHERE `date` = '$list->date' ORDER BY id DESC")->result();
           foreach ($yearData as $list1) {
             echo '<div class="row">
             <div class="col-md-12 text-left">
