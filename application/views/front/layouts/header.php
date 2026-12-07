@@ -27,8 +27,17 @@
               </a>
               <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                 <?php $data = $this->db->query("SELECT * FROM ju_grouptype WHERE id != 3")->result();
+                // "Past ..." member types share one "Past Group Members" page instead of a menu entry each
+                $hasPastGroup = false;
                 foreach ($data as $list) {
+                  if (stripos($list->group_name, 'past') !== false) {
+                    $hasPastGroup = true;
+                    continue;
+                  }
                   echo "<a class='hover-fill' href='" . base_url() . "group/" . $list->id . "' >" . $list->group_name . "</a>";
+                }
+                if ($hasPastGroup) {
+                  echo "<a class='hover-fill' href='" . base_url() . "group/past' >Past Group Members</a>";
                 }
                 ?>
 

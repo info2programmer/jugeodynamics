@@ -8,6 +8,7 @@ $route['research'] = 'welcome/research';
 $route['publication'] = 'welcome/publication/';
 $route['lab'] = 'welcome/lab';
 $route['group/(:num)'] = 'welcome/group/$1';
+$route['group/past'] = 'welcome/pastGroup';
 $route['contact'] = 'welcome/contact';
 $route['404_override'] = 'welcome/pageNotFound';
 $route['translate_uri_dashes'] = false;

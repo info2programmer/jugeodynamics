@@ -103,6 +103,15 @@
             letter-spacing: 0.5px;
         }
 
+        .member-section-title {
+            margin: 2.5em 0 0;
+            padding-left: 12px;
+            border-left: 4px solid #d9333f;
+            font-size: 24px;
+            font-weight: 700;
+            color: #3a3d66;
+        }
+
         .member-row {
             display: flex;
             align-items: center;
@@ -214,11 +223,22 @@
     <section class="py-sm-5 py-3 team-agile">
         <div class="container py-md-5">
             <div class="title-section pb-4">
-                <h3 class="main-title-agile">meet our team</h3>
+                <h3 class="main-title-agile"><?php echo isset($pageHeading) ? html_escape($pageHeading) : 'meet our team' ?></h3>
                 <div class="title-line">
                 </div>
             </div>
-            <div class="d-flex team-agile-row pt-sm-5 pt-3">
+            <?php
+            // A page is one or more sections of members; a single member type is one untitled section
+            if (!isset($groupSections)) {
+                $groupSections = [['title' => null, 'members' => $groupList]];
+            }
+            ?>
+            <?php foreach ($groupSections as $section) : ?>
+            <?php $groupList = $section['members']; ?>
+            <?php if (!empty($section['title'])) : ?>
+                <h4 class="member-section-title"><?php echo html_escape($section['title']) ?></h4>
+            <?php endif ?>
+            <div class="d-flex team-agile-row <?php echo !empty($section['title']) ? 'pt-2 pb-4' : 'pt-sm-5 pt-3' ?>">
                 <?php if (count($groupList)) : ?>
                     <?php foreach ($groupList as $list) : ?>
                         <?php
@@ -288,6 +308,7 @@
                     </div>
                 <?php endif ?>
             </div>
+            <?php endforeach ?>
         </div>
     </section>
     <section>
