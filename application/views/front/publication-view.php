@@ -67,29 +67,37 @@
       </div>
 
       <div class="well txtbasic1">
-        <?php
-        $date = $this->db->query("SELECT DISTINCT(date) FROM `ju_publication` ORDER BY `date` DESC")->result();
-        foreach ($date as $list) {
-          echo '<div class="row">
+        <?php // One heading per year; a year that runs over a page break is headed again on the next page ?>
+        <?php $currentYear = null; ?>
+        <?php foreach ($publicationList as $list) : ?>
+          <?php if ($list->date !== $currentYear) : ?>
+            <?php $currentYear = $list->date; ?>
+            <div class="row">
               <div class="col md-6">
-                <h3 class="main-title-agile" style="text-align: left;">' . $list->date . ' Publications</h3>
+                <h3 class="main-title-agile" style="text-align: left;"><?php echo $list->date ?> Publications</h3>
               </div>
             </div>
-            <div class="title-line" style="width: 50%;"></div><br><br>';
-          $yearData = $this->db->query("SELECT * FROM ju_publication WHERE `date` = '$list->date' ORDER BY id DESC")->result();
-          foreach ($yearData as $list1) {
-            echo '<div class="row">
+            <div class="title-line" style="width: 50%;"></div><br><br>
+          <?php endif ?>
+          <div class="row">
             <div class="col-md-12 text-left">
-              <h5> ' . $list1->title . '</h5>
-              <h6 class="text-info"> ' . $list1->content . '</h6>
+              <h5> <?php echo $list->title ?></h5>
+              <h6 class="text-info"> <?php echo $list->content ?></h6>
             </div>
           </div>
-          <hr>';
-          }
-        }
-        ?>
+          <hr>
+        <?php endforeach ?>
+        <?php if (!count($publicationList)) : ?>
+          <p class="text-center">No Publication Found</p>
+        <?php endif ?>
 
       </div>
+
+      <?php if ($paginationLinks) : ?>
+        <nav class="mt-4" aria-label="Publication pages">
+          <?php echo $paginationLinks ?>
+        </nav>
+      <?php endif ?>
 
     </div>
   </section>

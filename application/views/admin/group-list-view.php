@@ -20,6 +20,7 @@
                     <h4 class="alert alert-success"><?php echo $this->session->flashdata('success_message') ?></h4>
                 <?php endif ?>
                 <a class="btn btn-info" href="<?php echo base_url() ?>create-group.html">ADD GROUP</a>
+                <a class="btn btn-default" href="<?php echo base_url() ?>order-group.html">ARRANGE ORDER</a>
             </div>
 
             <div class="col-md-12 col-sm-12">

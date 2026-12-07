@@ -20,9 +20,49 @@ class Welcome extends CI_Controller
 		$this->load->view('front/research-view', $data);
 	}
 
-	public function publication()
+	// Publications, newest year first, a fixed number per page: /publication, /publication/2, ...
+	public function publication($page = 1)
 	{
-		$this->load->view('front/publication-view');
+		$perPage = 10;
+		$total = (int) $this->db->query("SELECT COUNT(*) AS total FROM ju_publication")->row()->total;
+		$lastPage = max(1, (int) ceil($total / $perPage));
+		$page = min(max(1, (int) $page), $lastPage);
+
+		$this->pagination->initialize(array(
+			'base_url' => base_url('publication'),
+			'first_url' => base_url('publication'),
+			'total_rows' => $total,
+			'per_page' => $perPage,
+			'use_page_numbers' => true,
+			'uri_segment' => 2,
+			'num_links' => 2,
+			// Bootstrap 4 pagination markup
+			'full_tag_open' => '<ul class="pagination justify-content-center flex-wrap">',
+			'full_tag_close' => '</ul>',
+			'attributes' => array('class' => 'page-link'),
+			'first_link' => 'First',
+			'last_link' => 'Last',
+			'prev_link' => '&laquo;',
+			'next_link' => '&raquo;',
+			'first_tag_open' => '<li class="page-item">',
+			'first_tag_close' => '</li>',
+			'last_tag_open' => '<li class="page-item">',
+			'last_tag_close' => '</li>',
+			'prev_tag_open' => '<li class="page-item">',
+			'prev_tag_close' => '</li>',
+			'next_tag_open' => '<li class="page-item">',
+			'next_tag_close' => '</li>',
+			'num_tag_open' => '<li class="page-item">',
+			'num_tag_close' => '</li>',
+			'cur_tag_open' => '<li class="page-item active"><span class="page-link">',
+			'cur_tag_close' => '</span></li>'
+		));
+
+		$data = array(
+			'publicationList' => $this->db->query("SELECT * FROM ju_publication ORDER BY `date` DESC, id DESC LIMIT ? OFFSET ?", [$perPage, ($page - 1) * $perPage])->result(),
+			'paginationLinks' => $this->pagination->create_links()
+		);
+		$this->load->view('front/publication-view', $data);
 	}
 
 	public function lab()
@@ -38,11 +78,12 @@ class Welcome extends CI_Controller
 	{
 		$groupType = $this->db->query("SELECT group_name FROM ju_grouptype WHERE id = ?", [(int) $memberType])->row();
 		$data = array(
-			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY dateTime ASC", [(int) $memberType])->result(),
+			'groupList' =>  $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY " . $this->common_model->group_order_by(), [(int) $memberType])->result(),
 			// "Past ..." member types are shown as a plain list without photos
 			'isPastGroup' => $groupType && stripos($groupType->group_name, 'past') !== false
 		);
-		if ($data['isPastGroup']) {
+		// The page is headed with the name of the member type being shown
+		if ($groupType) {
 			$data['pageHeading'] = $groupType->group_name;
 		}
 		$this->load->view('front/group-view', $data);
@@ -56,7 +97,7 @@ class Welcome extends CI_Controller
 		foreach ($types as $type) {
 			$sections[] = [
 				'title' => $type->group_name,
-				'members' => $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY dateTime ASC", [(int) $type->id])->result()
+				'members' => $this->db->query("SELECT * FROM ju_group WHERE publisher=1 AND memberType=? ORDER BY " . $this->common_model->group_order_by(), [(int) $type->id])->result()
 			];
 		}
 		$data = array(

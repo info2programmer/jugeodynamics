@@ -6,6 +6,7 @@ $route['default_controller'] = 'welcome';
 $route['index'] = 'welcome/index';
 $route['research'] = 'welcome/research';
 $route['publication'] = 'welcome/publication/';
+$route['publication/(:num)'] = 'welcome/publication/$1';
 $route['lab'] = 'welcome/lab';
 $route['group/(:num)'] = 'welcome/group/$1';
 $route['group/past'] = 'welcome/pastGroup';
@@ -33,3 +34,4 @@ $route['create-publication'] = 'admin/publication_managment/create';
 
 $route['manage-group'] = 'admin/group_managment/index';
 $route['create-group'] = 'admin/group_managment/create';
+$route['order-group'] = 'admin/group_managment/order';

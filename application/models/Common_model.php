@@ -87,6 +87,13 @@ class Common_model extends CI_Model
 		}
 	}
 
+	// ORDER BY for group members: the order arranged in the admin area, then oldest first.
+	// Falls back to oldest first while the sortOrder column has not been created yet.
+	public function group_order_by()
+	{
+		return $this->db->field_exists('sortOrder', 'ju_group') ? 'sortOrder ASC, dateTime ASC' : 'dateTime ASC';
+	}
+
 	public function find_data($table, $return_type = 'array', $list = NULL, $conditions = '', $select = '*', $join = '', $group_by = '', $order_by = '', $limit = 0, $offset = 0, $or_where_in = '', $or_like = '')
 	{
 
