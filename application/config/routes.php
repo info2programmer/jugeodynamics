@@ -34,6 +34,8 @@ $route['create-research'] = 'admin/reseach_managment/create';
 $route['manage-publication'] = 'admin/publication_managment/index';
 $route['create-publication'] = 'admin/publication_managment/create';
 
+$route['manage-lab'] = 'admin/lab_managment/index';
+$route['create-lab'] = 'admin/lab_managment/create';
 $route['manage-group'] = 'admin/group_managment/index';
 $route['create-group'] = 'admin/group_managment/create';
 $route['order-group'] = 'admin/group_managment/order';

@@ -77,7 +77,12 @@ class Welcome extends CI_Controller
 
 	public function lab()
 	{
-		$this->load->view('front/lab-view');
+		$this->load->model('lab_model');
+		$ready = $this->lab_model->ensure_tables();
+		$this->load->view('front/lab-view', array(
+			'labPage' => $ready ? $this->lab_model->get_page() : (object) ['title' => 'Laboratory', 'intro' => ''],
+			'machineList' => $ready ? $this->lab_model->get_machines(true) : []
+		));
 	}
 
 	public function pageNotFound()

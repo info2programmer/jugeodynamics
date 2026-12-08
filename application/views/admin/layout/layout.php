@@ -154,6 +154,10 @@
                     <a href="<?php echo base_url() ?>manage-publication.html"><i class="fa fa-copy fa-lg"></i> Publication Management</a>
                 </li>
 
+                <li <?php if ($this->uri->segment(1) == "create-lab" || $this->uri->segment(1) == "manage-lab" || $this->uri->segment(2) == "lab_managment") : ?> class="active" <?php endif ?>>
+                    <a href="<?php echo base_url() ?>manage-lab.html"><i class="fa fa-copy fa-lg"></i> Lab Management</a>
+                </li>
+
                 <li <?php if ($this->uri->segment(1) == "create-group" || $this->uri->segment(1) == "manage-group") : ?> class="active" <?php endif ?>>
                     <a href="<?php echo base_url() ?>manage-group.html"><i class="fa fa-copy fa-lg"></i> Group Management</a>
                 </li>
